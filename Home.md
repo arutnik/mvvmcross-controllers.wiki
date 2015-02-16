@@ -10,7 +10,7 @@ MVVMC works like MVVM but with the addition of Controller entities. The controll
 
 # Using the Plugin
 
-Using the plugin is divided into required steps, optional steps and notes on Controller life cycle.
+The following sections explain how to use the plugin.
 
 ## Required Steps
 
@@ -25,3 +25,15 @@ Using the plugin is divided into required steps, optional steps and notes on Con
 ///
 
 4. Add Controllers to the 'Core' project. Controllers, like ViewModels, follow a naming convention. IF a ViewModel's full name is SampleApp.Core.ViewModels.FirstViewModel then the Controller's full name should be SampleApp.Core.Controllers.FirstController.
+
+5. When the app runs now and a ViewModel is requested, the Controller will be created, initialized and bound to the view model. To enable additional functionalities of the Controller, see the next section.
+
+## Enabling optional functionality
+
+The plugin contains hooks to allow disposal, activation/deactivation and save/reload state methods on Controllers. To enable these features, modifications must be made in the platform-specific app projects.
+
+### Enabling disposal of Controllers
+
+Controllers are inherently disposable. If the controller needs to clean up unmanaged resources or services it can override the Dispose(bool) method. To ensure the dispose method is called, you need to add code in the View layer of the application to call dispose on a controller once its view is closing. An example of how this works in a Windows Store app is below:
+
+ 
