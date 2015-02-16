@@ -1,1 +1,1 @@
-Welcome to the mvvmcross-controllers wiki!
+The Controllers plugin's purpose is to enable a Model - View - ViewModel - Controller architecture within MvvmCross. It is relatively simple to set up - the basic behavior only requires modification to your project's PCL 'Core' library.
