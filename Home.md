@@ -36,4 +36,37 @@ The plugin contains hooks to allow disposal, activation/deactivation and save/re
 
 Controllers are inherently disposable. If the controller needs to clean up unmanaged resources or services it can override the Dispose(bool) method. To ensure the dispose method is called, you need to add code in the View layer of the application to call dispose on a controller once its view is closing. An example of how this works in a Windows Store app is below:
 
+### Enabling Save / Reload state
+
+Controllers can use the Save/Reload state functionality built into MvvmCross. If you add the Save/Reload methods to the controller, all you have to add is methods to call SaveState in the view layer. An example of how this works in a Windows Store app is below:
+
+### Enabling Activate / Deactivate
+
+TODO
+
+## Controller life cycle
+
+Assuming all optional steps have been followed, the order of methods that would be called on it are as follows:
+
+1. Constructor
+
+2. Reload State
+
+3. Init with navigation arguments
+
+4. OnInitialize method
+
+5. Activate
+
+6. Deactivate
+
+7. Disposal
+
+## Notes and Tips
+
+* Not every type of View Model needs a Controller. If the view model type does not implement IControllerAware the binder will ignore it
+
+* All lifecycle methods of the View Model will still be called on the View Model by MvvmCross if you need to. But this is not recommended due to separation of concerns.
+
+* 
  
