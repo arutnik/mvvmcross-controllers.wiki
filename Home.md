@@ -17,3 +17,11 @@ Using the plugin is divided into required steps, optional steps and notes on Con
 1. Add the nuget package to the 'Core' PCL project
 
 2. In the 'Core' project in your MvxApplication subclass, override the GetDefaultViewModelLocator method to use the BindingViewModelLocator. The ViewModel binder is responsible for creating Controllers for View Models and binding them together. 
+
+//Code example here
+
+3. ViewModels must extend ControllerViewModel??? or implement IControllerAware??? This is so that a hard reference to controller objects is established.
+
+///
+
+4. Add Controllers to the 'Core' project. Controllers, like ViewModels, follow a naming convention. IF a ViewModel's full name is SampleApp.Core.ViewModels.FirstViewModel then the Controller's full name should be SampleApp.Core.Controllers.FirstController.
