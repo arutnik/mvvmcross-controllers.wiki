@@ -7,3 +7,13 @@ MVVMC works like MVVM but with the addition of Controller entities. The controll
 * The ViewModel no longer needs a constructor for dependency injection, this constructor is in the controller now. With a no-argument constructor, the ViewModel an be used in designers on platforms that support it.
 
 * Clean separation of the View Model class and the entity that populates it and manipuates it.
+
+# Using the Plugin
+
+Using the plugin is divided into required steps, optional steps and notes on Controller life cycle.
+
+## Required Steps
+
+1. Add the nuget package to the 'Core' PCL project
+
+2. In the 'Core' project in your MvxApplication subclass, override the GetDefaultViewModelLocator method to use the BindingViewModelLocator. The ViewModel binder is responsible for creating Controllers for View Models and binding them together. 
