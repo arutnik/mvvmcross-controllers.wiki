@@ -80,6 +80,8 @@ Controllers have virtual methods to react to Activate and Deactivate methods on 
 
 The following view base class shows on Windows Store how to add all of the optional functionality:
 
+        using Cirrious.MvvmCross.Plugins.Controllers;
+
         public class StorePageBase : MvxWindowsPage
         {
             protected override void OnNavigatedTo(NavigationEventArgs e)
