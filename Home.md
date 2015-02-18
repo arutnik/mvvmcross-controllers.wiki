@@ -16,15 +16,47 @@ The following sections explain how to use the plugin.
 
 1. Add the nuget package to the 'Core' PCL project
 
-2. In the 'Core' project in your MvxApplication subclass, override the GetDefaultViewModelLocator method to use the BindingViewModelLocator. The ViewModel binder is responsible for creating Controllers for View Models and binding them together. 
+2. In the 'Core' project in your MvxApplication subclass, override the CreateDefaultViewModelLocator method to use the BindingViewModelLocator. The ViewModel binder is responsible for creating Controllers for View Models and binding them together. 
 
-//Code example here
 
-3. ViewModels must extend ControllerViewModel??? or implement IControllerAware??? This is so that a hard reference to controller objects is established.
+        public class App : Cirrious.MvvmCross.ViewModels.MvxApplication
+        {
+            public override void Initialize()
+            {
+                CreatableTypes()
+                    .EndingWith("Service")
+                    .AsInterfaces()
+                    .RegisterAsLazySingleton();
+				
+                RegisterAppStart<ViewModels.FirstViewModel>();
+            }
 
-///
+            protected override MvvmCross.ViewModels.IMvxViewModelLocator CreateDefaultViewModelLocator()
+            {
+                var defaultLocator = base.CreateDefaultViewModelLocator();
+            
+                var binder = new ViewModelBinder(CreatableTypes);
+
+                // register default view model binder
+                Mvx.RegisterSingleton<IViewModelBinder>(binder);
+
+                return new BindingViewModelLocator(defaultLocator, binder);
+            }
+        }
+
+3. ViewModels must extend ControllerViewModelBase or implement IControllerAware This is so that a hard reference to controller objects is established.
+
+         public class FirstViewModel : ControllerViewModelBase
+         {
+         //....
+         }
 
 4. Add Controllers to the 'Core' project. Controllers, like ViewModels, follow a naming convention. IF a ViewModel's full name is SampleApp.Core.ViewModels.FirstViewModel then the Controller's full name should be SampleApp.Core.Controllers.FirstController.
+
+         public class FirstController : MvxController<FirstViewModel>
+         {
+         //....
+         }
 
 5. When the app runs now and a ViewModel is requested, the Controller will be created, initialized and bound to the view model. To enable additional functionalities of the Controller, see the next section.
 
@@ -38,11 +70,70 @@ Controllers are inherently disposable. If the controller needs to clean up unman
 
 ### Enabling Save / Reload state
 
-Controllers can use the Save/Reload state functionality built into MvvmCross. If you add the Save/Reload methods to the controller, all you have to add is methods to call SaveState in the view layer. An example of how this works in a Windows Store app is below:
+Controllers can use the Save/Reload state functionality built into MvvmCross. If you add the Save/Reload methods to the controller, all you have to add is methods to call SaveState in the view layer. 
 
 ### Enabling Activate / Deactivate
 
-TODO
+Controllers have virtual methods to react to Activate and Deactivate methods on the view. There is an enum parameter supplied that gives information about why the event is happening. Whether these methods are called on suspend/resume is up to you. There are helper methods that make calling the methods easy, these would be called from the view layer.
+
+### Windows Store Example of Optional calls
+
+The following view base class shows on Windows Store how to add all of the optional functionality:
+
+        public class StorePageBase : MvxWindowsPage
+        {
+            protected override void OnNavigatedTo(NavigationEventArgs e)
+            {
+                base.OnNavigatedTo(e);
+                // Try activate the viewModel/controller
+                var navigationKind = GetActivateEvent(e.NavigationMode);
+                ViewModel.ActivateAttachedController(navigationKind);
+            }
+
+            private ActivateEvent GetActivateEvent(NavigationMode mode)
+            {
+                if (mode == NavigationMode.Forward) return ActivateEvent.Forward;
+                if (mode == NavigationMode.Back) return ActivateEvent.Backwards;
+                if (mode == NavigationMode.Refresh) return ActivateEvent.Refresh;
+
+                return ActivateEvent.Default;
+            }
+
+            protected override void OnNavigatedFrom(NavigationEventArgs e)
+            {
+                base.OnNavigatedFrom(e);
+
+                var deactivateEvent = GetDeactivateEvent(e.NavigationMode);
+                //TODO: Determine if app is suspending and use the right event.
+
+                // Try save existing state
+                if (ViewModel != null)
+                {
+                    IMvxBundle saveStateBundle = ViewModel.GetAttachedControllerSavedState();
+                    if (saveStateBundle != null)
+                    {
+                        //Call mvx method to save controller's state.
+                        //It gets restored during controller binding.
+                        SaveStateBundle(e, saveStateBundle);
+                    }
+                }
+
+                // Deactivate viewmodel/controller
+                ViewModel.DeactivateAttachedController(deactivateEvent);
+
+            
+                //If you are not suspending, you should dispose the controller
+                ViewModel.DisposeAttachedController();
+            }
+
+            private DeactivateEvent GetDeactivateEvent(NavigationMode mode)
+            {
+                if (mode == NavigationMode.Back) return DeactivateEvent.Back;
+                if (mode == NavigationMode.Forward) return DeactivateEvent.Forward;
+
+                return DeactivateEvent.Default;
+            }
+        }
 
 ## Controller life cycle
 
@@ -50,9 +141,9 @@ Assuming all optional steps have been followed, the order of methods that would 
 
 1. Constructor
 
-2. Reload State
+2. Init with navigation arguments
 
-3. Init with navigation arguments
+3. Reload State
 
 4. OnInitialize method
 
@@ -66,7 +157,5 @@ Assuming all optional steps have been followed, the order of methods that would 
 
 * Not every type of View Model needs a Controller. If the view model type does not implement IControllerAware the binder will ignore it
 
-* All lifecycle methods of the View Model will still be called on the View Model by MvvmCross if you need to. But this is not recommended due to separation of concerns.
-
-* 
+* All lifecycle methods of the View Model will still be called on the View Model by MvvmCross if you need to.
  
